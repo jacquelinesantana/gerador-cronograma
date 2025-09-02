@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gerador de Cronograma Online</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        .main-container {
+            background: rgba(255, 255, 255, 0.95);
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1);
+            backdrop-filter: blur(10px);
+            margin: 20px 0;
+        }
+        .header-section {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            color: white;
+            border-radius: 15px 15px 0 0;
+            padding: 30px;
+            text-align: center;
+        }
+        .form-section {
+            padding: 30px;
+        }
+        .csv-help {
+            background: #f8f9fa;
+            border-left: 4px solid #4CAF50;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+        }
+        .btn-custom {
+            background: linear-gradient(135deg, #4CAF50, #45a049);
+            border: none;
+            border-radius: 25px;
+            padding: 12px 30px;
+            color: white;
+            font-weight: bold;
+            transition: all 0.3s ease;
+        }
+        .btn-custom:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(76, 175, 80, 0.3);
+            color: white;
+        }
+        .duration-buttons .btn {
+            border-radius: 25px;
+            margin: 5px;
+            padding: 10px 20px;
+        }
+        .form-control, .form-select {
+            border-radius: 10px;
+            border: 1px solid #ddd;
+            padding: 12px;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: #4CAF50;
+            box-shadow: 0 0 0 0.2rem rgba(76, 175, 80, 0.25);
+        }
+        #cronograma-result {
+            background: white;
+            border-radius: 10px;
+            padding: 20px;
+            margin-top: 20px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+        }
+        .loading {
+            text-align: center;
+            padding: 40px;
+        }
+        .spinner-border {
+            color: #4CAF50;
+        }
+    </style>
+</head>
+<body>
+    <div class="container-fluid">
+        <div class="row justify-content-center">
+            <div class="col-lg-10 col-xl-8">
+                <div class="main-container">
+                    <div class="header-section">
+                        <h1><i class="fas fa-calendar-alt"></i> Gerador de Cronograma Online</h1>
+                        <p class="mb-0">Crie cronogramas automáticos para suas turmas de forma simples e eficiente</p>
+                    </div>
+                    
+                    <div class="form-section">
+                        <form id="cronograma-form">
+                            <!-- Informações da Turma -->
+                            <div class="row mb-4">
+                                <div class="col-12">
+                                    <h4><i class="fas fa-users"></i> Informações da Turma</h4>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Nome da Turma *</label>
+                                    <input type="text" class="form-control" id="nome_turma" required>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Instrutor</label>
+                                    <input type="text" class="form-control" id="instrutor">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Instituição</label>
+                                    <input type="text" class="form-control" id="instituicao">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Logo da Instituição (URL)</label>
+                                    <input type="url" class="form-control" id="logo_instituicao">
+                                </div>
+                            </div>
+
+                            <!-- Duração do Curso -->
+                            <div class="row mb-4">
+                                <div class="col-12">
+                                    <h4><i class="fas fa-clock"></i> Duração do Curso</h4>
+                                    <div class="duration-buttons text-center">
+                                        <button type="button" class="btn btn-outline-success" data-duration="3">3 Horas</button>
+                                        <button type="button" class="btn btn-outline-success" data-duration="4">4 Horas</button>
+                                        <button type="button" class="btn btn-outline-success" data-duration="8">8 Horas</button>
+                                    </div>
+                                    <input type="hidden" id="duracao_curso" required>
+                                </div>
+                            </div>
+
+                            <!-- Configurações de Horários -->
+                            <div class="row mb-4">
+                                <div class="col-12">
+                                    <h4><i class="fas fa-clock"></i> Configurações de Horários</h4>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <label class="form-label">Horário de Início</label>
+                                    <input type="time" class="form-control" id="horario_inicio" value="08:00" required>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <label class="form-label">Horário de Fim</label>
+                                    <input type="time" class="form-control" id="horario_fim" value="18:00" required>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <label class="form-label">Data de Início</label>
+                                    <input type="date" class="form-control" id="data_inicio" required>
+                                </div>
+                                <div class="col-md-3 mb-3">
+                                    <label class="form-label">Data de Fim</label>
+                                    <input type="date" class="form-control" id="data_fim" required>
+                                </div>
+                            </div>
+
+                            <!-- Configurações de Pausas -->
+                            <div class="row mb-4">
+                                <div class="col-12">
+                                    <h4><i class="fas fa-coffee"></i> Configurações de Pausas</h4>
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Máximo de Pausas por Dia</label>
+                                    <input type="number" class="form-control" id="max_pausas" value="2" min="1" max="5">
+                                </div>
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label">Tempo de Pausa (minutos)</label>
+                                    <input type="number" class="form-control" id="tempo_pausa" value="15" min="5" max="60">
+                                </div>
+                            </div>
+
+                            <!-- Conteúdo das Aulas (CSV) -->
+                            <div class="row mb-4">
+                                <div class="col-12">
+                                    <h4><i class="fas fa-list"></i> Conteúdo das Aulas</h4>
+                                    <div class="csv-help">
+                                        <h6><i class="fas fa-info-circle"></i> Formato CSV Simplificado:</h6>
+                                        <p class="mb-2"><strong>Colunas:</strong> nome_aula, duracao_minutos, dia_semana, horario_inicio, sequencia</p>
+                                        <p class="mb-2"><strong>Exemplo:</strong></p>
+                                        <code>
+                                            Matemática Básica,90,quarta,09:00,1<br>
+                                            História do Brasil,60,,,,2<br>
+                                            Matemática Avançada,90,quarta,10:30,1<br>
+                                            Geografia,45,,,3
+                                        </code>
+                                        <small class="text-muted">
+                                            <br>• <strong>dia_semana:</strong> segunda, terça, quarta, quinta, sexta, sábado, domingo (deixe vazio se não há preferência)
+                                            <br>• <strong>horario_inicio:</strong> HH:MM (deixe vazio se não há preferência)
+                                            <br>• <strong>sequencia:</strong> número indicando aulas que devem ser dadas em sequência no mesmo dia
+                                        </small>
+                                    </div>
+                                    <textarea class="form-control" id="conteudo_csv" rows="8" placeholder="Cole aqui o conteúdo das aulas no formato CSV..." required></textarea>
+                                </div>
+                            </div>
+
+                            <div class="text-center">
+                                <button type="submit" class="btn btn-custom btn-lg">
+                                    <i class="fas fa-magic"></i> Gerar Cronograma
+                                </button>
+                            </div>
+                        </form>
+
+                        <!-- Resultado -->
+                        <div id="cronograma-result" style="display: none;"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/bootstrap/5.3.0/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Seleção da duração do curso
+        document.querySelectorAll('.duration-buttons .btn').forEach(btn => {
+            btn.addEventListener('click', function() {
+                // Remove active de todos
+                document.querySelectorAll('.duration-buttons .btn').forEach(b => {
+                    b.classList.remove('btn-success');
+                    b.classList.add('btn-outline-success');
+                });
+                
+                // Adiciona active no clicado
+                this.classList.remove('btn-outline-success');
+                this.classList.add('btn-success');
+                
+                // Define o valor
+                document.getElementById('duracao_curso').value = this.dataset.duration;
+            });
+        });
+
+        // Auto-definir data de início como hoje
+        document.getElementById('data_inicio').valueAsDate = new Date();
+
+        // Submit do formulário
+        document.getElementById('cronograma-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            // Validação básica
+            if (!document.getElementById('duracao_curso').value) {
+                alert('Por favor, selecione a duração do curso.');
+                return;
+            }
+
+            // Coleta dos dados
+            const formData = new FormData();
+            formData.append('nome_turma', document.getElementById('nome_turma').value);
+            formData.append('instrutor', document.getElementById('instrutor').value);
+            formData.append('instituicao', document.getElementById('instituicao').value);
+            formData.append('logo_instituicao', document.getElementById('logo_instituicao').value);
+            formData.append('duracao_curso', document.getElementById('duracao_curso').value);
+            formData.append('horario_inicio', document.getElementById('horario_inicio').value);
+            formData.append('horario_fim', document.getElementById('horario_fim').value);
+            formData.append('data_inicio', document.getElementById('data_inicio').value);
+            formData.append('data_fim', document.getElementById('data_fim').value);
+            formData.append('max_pausas', document.getElementById('max_pausas').value);
+            formData.append('tempo_pausa', document.getElementById('tempo_pausa').value);
+            formData.append('conteudo_csv', document.getElementById('conteudo_csv').value);
+
+            // Mostrar loading
+            const resultDiv = document.getElementById('cronograma-result');
+            resultDiv.style.display = 'block';
+            resultDiv.innerHTML = `
+                <div class="loading">
+                    <div class="spinner-border" role="status">
+                        <span class="visually-hidden">Carregando...</span>
+                    </div>
+                    <p class="mt-3">Gerando cronograma...</p>
+                </div>
+            `;
+
+            // Simular processamento (aqui você faria a chamada para o PHP)
+            setTimeout(() => {
+                // Este é um exemplo do resultado que seria retornado pelo backend
+                const cronogramaExemplo = gerarCronogramaExemplo();
+                resultDiv.innerHTML = cronogramaExemplo;
+            }, 2000);
+        });
+
+        function gerarCronogramaExemplo() {
+            return `
+                <div class="cronograma-header text-center mb-4">
+                    <h3><i class="fas fa-graduation-cap"></i> Cronograma Gerado</h3>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <strong>Turma:</strong> ${document.getElementById('nome_turma').value}
+                        </div>
+                        <div class="col-md-6">
+                            <strong>Instrutor:</strong> ${document.getElementById('instrutor').value || 'Não informado'}
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead class="table-success">
+                            <tr>
+                                <th>Data</th>
+                                <th>Dia</th>
+                                <th>Horário</th>
+                                <th>Conteúdo</th>
+                                <th>Duração</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>15/08/2025</td>
+                                <td>Sexta-feira</td>
+                                <td>08:00 - 09:30</td>
+                                <td>Matemática Básica</td>
+                                <td>90 min</td>
+                            </tr>
+                            <tr class="table-warning">
+                                <td>15/08/2025</td>
+                                <td>Sexta-feira</td>
+                                <td>09:30 - 09:45</td>
+                                <td><i class="fas fa-coffee"></i> Intervalo</td>
+                                <td>15 min</td>
+                            </tr>
+                            <tr>
+                                <td>15/08/2025</td>
+                                <td>Sexta-feira</td>
+                                <td>09:45 - 10:45</td>
+                                <td>História do Brasil</td>
+                                <td>60 min</td>
+                            </tr>
+                            <tr>
+                                <td>20/08/2025</td>
+                                <td>Quarta-feira</td>
+                                <td>09:00 - 10:30</td>
+                                <td>Matemática Avançada</td>
+                                <td>90 min</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+                
+                <div class="text-center mt-4">
+                    <button class="btn btn-success me-2">
+                        <i class="fas fa-download"></i> Baixar PDF
+                    </button>
+                    <button class="btn btn-outline-success me-2">
+                        <i class="fas fa-print"></i> Imprimir
+                    </button>
+                    <button class="btn btn-outline-primary">
+                        <i class="fas fa-save"></i> Salvar no Sistema
+                    </button>
+                </div>
+            `;
+        }
+    </script>
+</body>
+</html>
